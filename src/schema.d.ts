@@ -4,7 +4,7 @@
  */
 
 export type paths = {
-    "/v0/servers": {
+    "/v0.1/servers": {
         parameters: {
             query?: never;
             header?: never;
@@ -32,6 +32,8 @@ export type paths = {
                     updated_since?: string;
                     /** @description Filter by version ('latest' for latest version, or an exact version like '1.2.3') */
                     version?: string;
+                    /** @description Include deleted servers in results (default false, but always true when updated_since is provided) */
+                    include_deleted?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -58,7 +60,7 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
-    "/v0/servers/{serverName}/versions": {
+    "/v0.1/servers/{serverName}/versions": {
         parameters: {
             query?: never;
             header?: never;
@@ -71,7 +73,10 @@ export type paths = {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Include deleted servers in results (default false) */
+                    include_deleted?: boolean;
+                };
                 header?: never;
                 path: {
                     /** @description URL-encoded server name (e.g., "com.example%2Fmy-server") */
@@ -112,7 +117,7 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
-    "/v0/servers/{serverName}/versions/{version}": {
+    "/v0.1/servers/{serverName}/versions/{version}": {
         parameters: {
             query?: never;
             header?: never;
@@ -125,7 +130,10 @@ export type paths = {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Include deleted servers in results (default false) */
+                    include_deleted?: boolean;
+                };
                 header?: never;
                 path: {
                     /** @description URL-encoded server name (e.g., "com.example%2Fmy-server") */
@@ -160,15 +168,398 @@ export type paths = {
                 };
             };
         };
-        put?: never;
+        /**
+         * Update specific MCP server version (Optional)
+         * @description Update a specific version of an MCP server in the registry.
+         *
+         *     **Note**: This endpoint is optional for registry implementations and is not implemented by the official MCP registry. It is included in the specification to standardize the update mechanism for registry implementations that choose to support it.
+         *
+         *     Authentication mechanism is registry-specific and may vary between implementations.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description URL-encoded server name (e.g., "com.example%2Fmy-server") */
+                    serverName: string;
+                    /** @description URL-encoded version to update (e.g., "1.0.0" or "1.0.0%2B20130313144700" for versions with build metadata) */
+                    version: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ServerDetail"];
+                };
+            };
+            responses: {
+                /** @description Successfully updated server version */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerResponse"];
+                    };
+                };
+                /** @description Unauthorized - Invalid or missing authentication token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Invalid or expired Registry JWT token */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Forbidden - Insufficient permissions */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example You do not have permission to update this server */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server or version not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Server version not found */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Failed to update server version */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Not Implemented - Registry does not support updates */
+                501: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Updates are not supported by this registry */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
-        delete?: never;
+        /**
+         * Delete specific MCP server version (Optional)
+         * @description Delete a specific version of an MCP server from the registry.
+         *
+         *     **Note**: This endpoint is optional for registry implementations and is not implemented by the official MCP registry. It is included in the specification to standardize the deletion mechanism for registry implementations that choose to support it.
+         *
+         *     Authentication mechanism is registry-specific and may vary between implementations.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description URL-encoded server name (e.g., "com.example%2Fmy-server") */
+                    serverName: string;
+                    /** @description URL-encoded version to delete (e.g., "1.0.0" or "1.0.0%2B20130313144700" for versions with build metadata) */
+                    version: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successfully deleted server version */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerResponse"];
+                    };
+                };
+                /** @description Unauthorized - Invalid or missing authentication token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Invalid or expired Registry JWT token */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Forbidden - Insufficient permissions */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example You do not have permission to delete this server */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server or version not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Server version not found */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Failed to delete server version */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Not Implemented - Registry does not support deletion */
+                501: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Deletion is not supported by this registry */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v0/publish": {
+    "/v0.1/servers/{serverName}/versions/{version}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update server version status
+         * @description Update the lifecycle status of a specific server version.
+         *
+         *     Requires `publish` or `edit` permission for the server namespace.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description URL-encoded server name (e.g., "com.example%2Fmy-server") */
+                    serverName: string;
+                    /** @description URL-encoded version to update */
+                    version: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StatusUpdateRequest"];
+                };
+            };
+            responses: {
+                /** @description Successfully updated server status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerResponse"];
+                    };
+                };
+                /** @description Bad request - Invalid status transition or no changes to apply */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example No changes to apply: status is already deprecated */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized - Invalid or missing authentication token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Invalid or expired Registry JWT token */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Forbidden - Insufficient permissions */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example You do not have publish or edit permissions for this server */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server version not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Server version not found */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v0.1/servers/{serverName}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update status for all server versions
+         * @description Update the lifecycle status of all versions of a server in a single transaction.
+         *     Either all versions are updated or none on failure.
+         *
+         *     Requires `publish` or `edit` permission for the server namespace.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description URL-encoded server name (e.g., "com.example%2Fmy-server") */
+                    serverName: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StatusUpdateRequest"];
+                };
+            };
+            responses: {
+                /** @description Successfully updated all versions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AllVersionsStatusResponse"];
+                    };
+                };
+                /** @description Bad request - Invalid status value */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Invalid status value */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized - Invalid or missing authentication token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Invalid or expired Registry JWT token */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Forbidden - Insufficient permissions */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example You do not have publish or edit permissions for this server */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Server not found */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v0.1/publish": {
         parameters: {
             query?: never;
             header?: never;
@@ -243,6 +634,18 @@ export type paths = {
                         };
                     };
                 };
+                /** @description Not Implemented - Registry does not support publishing */
+                501: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Publishing is not supported by this registry */
+                            error?: string;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -310,7 +713,7 @@ export type components = {
              * @example https://registry.npmjs.org
              * @example https://pypi.org
              * @example https://docker.io
-             * @example https://api.nuget.org
+             * @example https://api.nuget.org/v3/index.json
              * @example https://github.com
              * @example https://gitlab.com
              */
@@ -340,7 +743,7 @@ export type components = {
              */
             runtimeHint?: string;
             /** @description Transport protocol configuration for the package */
-            transport: components["schemas"]["StdioTransport"] | components["schemas"]["StreamableHttpTransport"] | components["schemas"]["SseTransport"];
+            transport: components["schemas"]["LocalTransport"];
             /** @description A list of arguments to be passed to the package's runtime command (such as docker or npx). The `runtimeHint` field should be provided when `runtimeArguments` are present. */
             runtimeArguments?: components["schemas"]["Argument"][];
             /** @description A list of arguments to be passed to the package's binary. */
@@ -449,7 +852,7 @@ export type components = {
              */
             type: "streamable-http";
             /**
-             * @description URL template for the streamable-http transport. Variables in {curly_braces} reference argument valueHints, argument names, or environment variable names. After variable substitution, this should produce a valid URI.
+             * @description URL template for the streamable-http transport. Must start with http://, https://, or a template variable (e.g., {baseUrl}). Variables in {curly_braces} are resolved based on context: In Package context, they reference argument valueHints, argument names, or environment variable names from the parent Package. In Remote context, they reference variables from the transport's 'variables' object. After variable substitution, this should produce a valid URI.
              * @example https://api.example.com/mcp
              */
             url: string;
@@ -464,13 +867,21 @@ export type components = {
              */
             type: "sse";
             /**
-             * Format: uri
-             * @description Server-Sent Events endpoint URL
+             * @description Server-Sent Events endpoint URL template. Must start with http://, https://, or a template variable (e.g., {baseUrl}). Variables in {curly_braces} are resolved based on context: In Package context, they reference argument valueHints, argument names, or environment variable names from the parent Package. In Remote context, they reference variables from the transport's 'variables' object. After variable substitution, this should produce a valid URI.
              * @example https://mcp-fs.example.com/sse
              */
             url: string;
             /** @description HTTP headers to include */
             headers?: components["schemas"]["KeyValueInput"][];
+        };
+        /** @description Transport protocol configuration for local/package context */
+        LocalTransport: components["schemas"]["StdioTransport"] | components["schemas"]["StreamableHttpTransport"] | components["schemas"]["SseTransport"];
+        /** @description Transport protocol configuration for remote context - extends StreamableHttpTransport or SseTransport with variables */
+        RemoteTransport: (components["schemas"]["StreamableHttpTransport"] | components["schemas"]["SseTransport"]) & {
+            /** @description Configuration variables that can be referenced in URL template {curly_braces}. The key is the variable name, and the value defines the variable properties. */
+            variables?: {
+                [key: string]: components["schemas"]["Input"];
+            };
         };
         /** @description An optionally-sized icon that can be displayed in a user interface. */
         Icon: {
@@ -538,11 +949,11 @@ export type components = {
             /**
              * Format: uri
              * @description JSON Schema URI for this server.json format
-             * @example https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json
+             * @example https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
              */
             $schema?: string;
             packages?: components["schemas"]["Package"][];
-            remotes?: (components["schemas"]["StreamableHttpTransport"] | components["schemas"]["SseTransport"])[];
+            remotes?: components["schemas"]["RemoteTransport"][];
             /** @description Extension metadata using reverse DNS namespacing for vendor-specific data */
             _meta?: {
                 /**
@@ -566,7 +977,7 @@ export type components = {
         ServerResponse: {
             server: components["schemas"]["ServerDetail"];
             /** @description Registry-managed metadata */
-            _meta: {
+            _meta?: {
                 /** @description Official MCP registry metadata */
                 "io.modelcontextprotocol.registry/official"?: {
                     /**
@@ -575,6 +986,17 @@ export type components = {
                      * @enum {string}
                      */
                     status?: "active" | "deprecated" | "deleted";
+                    /**
+                     * @description Optional message explaining the status (e.g., deprecation reason)
+                     * @example Please upgrade to version 2.0.0
+                     */
+                    statusMessage?: string;
+                    /**
+                     * Format: date-time
+                     * @description Timestamp when the server status was last updated
+                     * @example 2023-12-01T10:30:00Z
+                     */
+                    statusChangedAt?: string;
                     /**
                      * Format: date-time
                      * @description Timestamp when the server was first published to the registry
@@ -596,6 +1018,30 @@ export type components = {
             } & {
                 [key: string]: unknown;
             };
+        };
+        /** @description Request body for updating server status */
+        StatusUpdateRequest: {
+            /**
+             * @description New server lifecycle status
+             * @example deprecated
+             * @enum {string}
+             */
+            status: "active" | "deprecated" | "deleted";
+            /**
+             * @description Optional message explaining the status change (e.g., deprecation reason)
+             * @example Please upgrade to version 2.0.0
+             */
+            statusMessage?: string;
+        };
+        /** @description Response from bulk status update for all versions */
+        AllVersionsStatusResponse: {
+            /**
+             * @description Number of versions updated
+             * @example 3
+             */
+            updatedCount: number;
+            /** @description List of all updated server versions */
+            servers: components["schemas"]["ServerResponse"][];
         };
     };
     responses: never;
